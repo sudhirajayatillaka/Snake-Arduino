@@ -49,6 +49,13 @@ Coordinate valToCoordinate(int val){
 
 }
 
+int coordinateToVal(Coordinate pos){
+
+  int val = pos.x + pos.y*MATRIX_WIDTH;
+  return val;
+
+}
+
 char readDirection(){
 
   int XIN_Val = analogRead(XIN_PIN);
@@ -67,6 +74,8 @@ char readDirection(){
   }
 
 }
+
+
 
 void printSnake(){
   Serial.print("|");
@@ -88,6 +97,8 @@ void setup() {
   for (int i = 0; i < 64; i++){
     Coordinate pos = valToCoordinate(i);
     Serial.print(i);
+    Serial.print(" ");
+    Serial.print(coordinateToVal(pos));
     Serial.print(" ");
     Serial.print(pos.x);
     Serial.print(" ");
