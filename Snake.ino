@@ -19,8 +19,9 @@ Coordinate System :
 
 #define LED_PIN 3
 #define MATRIX_HEIGHT 8
-#define MATRIX_WIDTH 8  
-#define NUM_LEDS MATRIX_HEIGHT*MATRIX_WIDTH
+#define MATRIX_WIDTH 8
+#define BRIGHTNESS 25
+#define NUM_LEDS MATRIX_HEIGHT* MATRIX_WIDTH
 
 #define XIN_PIN A0
 #define YIN_PIN A1
@@ -33,7 +34,7 @@ Coordinate System :
 
 CRGB leds[NUM_LEDS];
 
-int snake_body[MATRIX_HEIGHT*MATRIX_WIDTH];
+int snake_body[MATRIX_HEIGHT * MATRIX_WIDTH];
 int snake_length;
 char snake_last_direction;
 
@@ -42,27 +43,25 @@ struct Coordinate {
   byte y;
 };
 
-Coordinate valToCoordinate(int val){
+Coordinate valToCoordinate(int val) {
 
   Coordinate pos;
-  pos.x = val%MATRIX_WIDTH;
-  pos.y = val/MATRIX_WIDTH;
+  pos.x = val % MATRIX_WIDTH;
+  pos.y = val / MATRIX_WIDTH;
   return pos;
-
 }
 
-int coordinateToVal(Coordinate pos){
+int coordinateToVal(Coordinate pos) {
 
-  int val = pos.x + pos.y*MATRIX_WIDTH;
+  int val = pos.x + pos.y * MATRIX_WIDTH;
   return val;
-
 }
 
-char readDirection(){
+char readDirection() {
 
   int XIN_Val = analogRead(XIN_PIN);
   int YIN_Val = analogRead(YIN_PIN);
-  
+
   if (XIN_Val < LEFT_THRESH) {
     return 'L';
   } else if (XIN_Val > RIGHT_THRESH) {
@@ -74,68 +73,71 @@ char readDirection(){
   } else {
     return 'S';
   }
-
 }
 
-
-
-void printSnake(){
+void printSnake() {
 
   Serial.print("|");
-  for (int i = 0; i < snake_length; i++){
+  for (int i = 0; i < snake_length; i++) {
     Serial.print(snake_body[i]);
     Serial.print("|");
   }
   Serial.println("");
-
 }
 
-
-void initSnake(){
+void initSnake() {
 
   snake_length = 1;
   Coordinate start_pos;
 
-  start_pos.x = random(2,MATRIX_WIDTH - 2);
-  start_pos.y = random(2,MATRIX_HEIGHT - 2);
+  start_pos.x = random(2, MATRIX_WIDTH - 2);
+  start_pos.y = random(2, MATRIX_HEIGHT - 2);
 
   snake_body[0] = coordinateToVal(start_pos);
   switch (random(4)) {
-    case 0 :
+    case 0:
       snake_last_direction = 'F';
       break;
-    case 1 :
+    case 1:
       snake_last_direction = 'B';
       break;
-    case 2 :
+    case 2:
       snake_last_direction = 'L';
       break;
-    case 3 :
+    case 3:
       snake_last_direction = 'R';
       break;
   }
 
   printSnake();
   Serial.println(snake_last_direction);
+}
 
+void displaySnake() {
+
+  for (int i = 0; i < snake_length; i++) {
+    leds[snake_body[i]] = CRGB::Green;
+  }
+
+  FastLED.show();
 }
 
 void setup() {
   Serial.begin(9600);
 
+  FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
+  FastLED.setBrightness(BRIGHTNESS);
+  FastLED.clear();
 
-  FastLED.addLeds<WS2812B, LED_PIN>(leds, NUM_LEDS);
-  
-  pinMode(XIN_PIN,INPUT);
-  pinMode(YIN_PIN,INPUT);
-  pinMode(RANDOM_SEED_PIN,INPUT);
+  pinMode(XIN_PIN, INPUT);
+  pinMode(YIN_PIN, INPUT);
+  pinMode(RANDOM_SEED_PIN, INPUT);
 
-  randomSeed(analogRead(RANDOM_SEED_PIN)); 
+  randomSeed(analogRead(RANDOM_SEED_PIN));
 
   initSnake();
-  
+  displaySnake();
 }
 
 void loop() {
-  
 }
