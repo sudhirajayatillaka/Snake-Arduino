@@ -1,3 +1,20 @@
+/*
+Coordinate System : 
+
+0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0 ...
+1,0
+2,0
+3,0
+4,0
+5,0
+6,0
+7,0
+.
+:
+
+*/
+
+
 #include <FastLED.h>
 
 #define LED_PIN 3
@@ -13,6 +30,24 @@
 #define BACK_THRESH 250
 
 CRGB leds[NUM_LEDS];
+
+int snake_body[MATRIX_HEIGHT*MATRIX_WIDTH];
+int snake_length = 1;
+char snake_last_direction;
+
+struct Coordinate {
+  byte x;
+  byte y;
+};
+
+Coordinate valToCoordinate(int val){
+
+  Coordinate pos;
+  pos.x = val%MATRIX_WIDTH;
+  pos.y = val/MATRIX_WIDTH;
+  return pos;
+
+}
 
 char readDirection(){
 
@@ -30,7 +65,16 @@ char readDirection(){
   } else {
     return 'S';
   }
-  
+
+}
+
+void printSnake(){
+  Serial.print("|");
+  for (int i = 0; i < snake_length; i++){
+    Serial.print(snake_body[i]);
+    Serial.print("|");
+  }
+  Serial.println("");
 }
 
 void setup() {
@@ -41,6 +85,15 @@ void setup() {
   pinMode(XIN_PIN,INPUT);
   pinMode(YIN_PIN,INPUT);
 
+  for (int i = 0; i < 64; i++){
+    Coordinate pos = valToCoordinate(i);
+    Serial.print(i);
+    Serial.print(" ");
+    Serial.print(pos.x);
+    Serial.print(" ");
+    Serial.println(pos.y);
+  }
+  
 }
 
 void loop() {
