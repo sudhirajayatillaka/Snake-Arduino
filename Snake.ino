@@ -38,6 +38,8 @@ int snake_body[MATRIX_HEIGHT * MATRIX_WIDTH];
 int snake_length;
 char snake_last_direction;
 
+int apple_pos_val;
+
 struct Coordinate {
   byte x;
   byte y;
@@ -63,12 +65,16 @@ char readDirection() {
   int YIN_Val = analogRead(YIN_PIN);
 
   if (XIN_Val < LEFT_THRESH) {
+    snake_last_direction = 'L';
     return 'L';
   } else if (XIN_Val > RIGHT_THRESH) {
+    snake_last_direction = 'R';
     return 'R';
   } else if (YIN_Val < BACK_THRESH) {
+    snake_last_direction = 'B';
     return 'B';
   } else if (YIN_Val > FRONT_THRESH) {
+    snake_last_direction = 'F';
     return 'F';
   } else {
     return snake_last_direction;
@@ -83,6 +89,23 @@ void printSnake() {
     Serial.print("|");
   }
   Serial.println("");
+}
+
+void newApple() {
+
+  bool apple_set = false;
+
+  while (!apple_set) {
+    apple_pos_val = random(64);
+    for (int i = 0; i < snake_length; i++) {
+      apple_set = true;
+      if (snake_body[i] == apple_pos_val) {
+        apple_set = false;
+        break;
+      }
+    }
+  }
+
 }
 
 void initSnake() {
@@ -109,15 +132,21 @@ void initSnake() {
       break;
   }
 
+  bool apple_set = false;
+
+  newApple();
+
   printSnake();
-  Serial.println(snake_last_direction);
+
 }
 
-void displaySnake() {
+void display() {
 
   for (int i = 0; i < snake_length; i++) {
     leds[snake_body[i]] = CRGB::Green;
   }
+
+  leds[apple_pos_val] = CRGB::Red;
 
   FastLED.show();
 }
@@ -153,6 +182,11 @@ bool updateSnake() {
     }
   }
 
+  if (head_pos_val == apple_pos_val) {
+    snake_length++;
+    newApple();
+  }
+
   for (int i = snake_length; i > 0; i--) {
     snake_body[i] = snake_body[i-1];
   }
@@ -162,6 +196,7 @@ bool updateSnake() {
 }
 
 void setup() {
+
   Serial.begin(9600);
 
   FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
@@ -175,21 +210,16 @@ void setup() {
   randomSeed(analogRead(RANDOM_SEED_PIN));
 
   initSnake();
-  displaySnake();
-  delay(1000);
-  FastLED.clear();
-  updateSnake();
-  displaySnake();
-  delay(1000);
-  FastLED.clear();
-  updateSnake();
-  displaySnake();
-  delay(1000);
-  FastLED.clear();
-  updateSnake();
-  displaySnake();
-  delay(1000);
+  display();
+  delay(100);
+
 }
 
 void loop() {
+
+  FastLED.clear();
+  updateSnake();
+  display();
+  delay(500);
+
 }
