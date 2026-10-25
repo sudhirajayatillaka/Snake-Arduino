@@ -20,7 +20,7 @@ Coordinate System :
 #define LED_PIN 3
 #define MATRIX_HEIGHT 8
 #define MATRIX_WIDTH 8
-#define BRIGHTNESS 25
+#define BRIGHTNESS 10
 #define NUM_LEDS MATRIX_HEIGHT* MATRIX_WIDTH
 
 #define XIN_PIN A0
@@ -31,6 +31,8 @@ Coordinate System :
 #define BACK_THRESH 250
 
 #define RANDOM_SEED_PIN A2
+
+#define RESTART_PIN 7
 
 CRGB leds[NUM_LEDS];
 
@@ -206,6 +208,7 @@ void setup() {
   pinMode(XIN_PIN, INPUT);
   pinMode(YIN_PIN, INPUT);
   pinMode(RANDOM_SEED_PIN, INPUT);
+  pinMode(RESTART_PIN, INPUT_PULLUP);
 
   randomSeed(analogRead(RANDOM_SEED_PIN));
 
@@ -218,8 +221,24 @@ void setup() {
 void loop() {
 
   FastLED.clear();
-  updateSnake();
-  display();
-  delay(500);
+
+  if (updateSnake()) {
+    display();
+    delay(500);
+  } else {
+    while (digitalRead(RESTART_PIN)) {
+    }
+    delay(1000);
+    FastLED.clear();
+    fill_rainbow(leds, snake_length, 0, 255/snake_length);
+    FastLED.show();
+    while (digitalRead(RESTART_PIN)) {
+    }
+    FastLED.clear();
+    initSnake();
+    display();
+    delay(1000);
+  }
+
 
 }
