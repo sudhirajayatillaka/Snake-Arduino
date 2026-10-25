@@ -29,10 +29,12 @@ Coordinate System :
 #define FRONT_THRESH 750
 #define BACK_THRESH 250
 
+#define RANDOM_SEED_PIN A2
+
 CRGB leds[NUM_LEDS];
 
 int snake_body[MATRIX_HEIGHT*MATRIX_WIDTH];
-int snake_length = 1;
+int snake_length;
 char snake_last_direction;
 
 struct Coordinate {
@@ -78,32 +80,59 @@ char readDirection(){
 
 
 void printSnake(){
+
   Serial.print("|");
   for (int i = 0; i < snake_length; i++){
     Serial.print(snake_body[i]);
     Serial.print("|");
   }
   Serial.println("");
+
+}
+
+
+void initSnake(){
+
+  snake_length = 1;
+  Coordinate start_pos;
+
+  start_pos.x = random(2,MATRIX_WIDTH - 2);
+  start_pos.y = random(2,MATRIX_HEIGHT - 2);
+
+  snake_body[0] = coordinateToVal(start_pos);
+  switch (random(4)) {
+    case 0 :
+      snake_last_direction = 'F';
+      break;
+    case 1 :
+      snake_last_direction = 'B';
+      break;
+    case 2 :
+      snake_last_direction = 'L';
+      break;
+    case 3 :
+      snake_last_direction = 'R';
+      break;
+  }
+
+  printSnake();
+  Serial.println(snake_last_direction);
+
 }
 
 void setup() {
   Serial.begin(9600);
 
+
   FastLED.addLeds<WS2812B, LED_PIN>(leds, NUM_LEDS);
   
   pinMode(XIN_PIN,INPUT);
   pinMode(YIN_PIN,INPUT);
+  pinMode(RANDOM_SEED_PIN,INPUT);
 
-  for (int i = 0; i < 64; i++){
-    Coordinate pos = valToCoordinate(i);
-    Serial.print(i);
-    Serial.print(" ");
-    Serial.print(coordinateToVal(pos));
-    Serial.print(" ");
-    Serial.print(pos.x);
-    Serial.print(" ");
-    Serial.println(pos.y);
-  }
+  randomSeed(analogRead(RANDOM_SEED_PIN)); 
+
+  initSnake();
   
 }
 
