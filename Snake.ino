@@ -71,7 +71,7 @@ char readDirection() {
   } else if (YIN_Val > FRONT_THRESH) {
     return 'F';
   } else {
-    return 'S';
+    return snake_last_direction;
   }
 }
 
@@ -122,6 +122,45 @@ void displaySnake() {
   FastLED.show();
 }
 
+bool updateSnake() {
+
+  Coordinate head_pos = valToCoordinate(snake_body[0]);
+
+  switch (readDirection()) {
+    case 'F':
+      head_pos.y--;
+      break;
+    case 'B':
+      head_pos.y++;
+      break;
+    case 'L':
+      head_pos.x--;
+      break;
+    case 'R':
+      head_pos.x++;
+      break;
+  }
+
+  if (head_pos.x < 0 || head_pos.x >= MATRIX_WIDTH || head_pos.y < 0 || head_pos.y >= MATRIX_HEIGHT) {
+    return false;
+  }
+  
+  int head_pos_val = coordinateToVal(head_pos);
+
+  for (int i = 0; i < snake_length; i++) {
+    if (snake_body[i] == head_pos_val) {
+      return false;
+    }
+  }
+
+  for (int i = snake_length; i > 0; i--) {
+    snake_body[i] = snake_body[i-1];
+  }
+  snake_body[0] = head_pos_val;
+  printSnake();
+  return true;
+}
+
 void setup() {
   Serial.begin(9600);
 
@@ -137,6 +176,19 @@ void setup() {
 
   initSnake();
   displaySnake();
+  delay(1000);
+  FastLED.clear();
+  updateSnake();
+  displaySnake();
+  delay(1000);
+  FastLED.clear();
+  updateSnake();
+  displaySnake();
+  delay(1000);
+  FastLED.clear();
+  updateSnake();
+  displaySnake();
+  delay(1000);
 }
 
 void loop() {
