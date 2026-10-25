@@ -22,3 +22,4 @@ Simple Snake game running on an arduino controlled with an analog joystick and d
 
 ## Demo
 ![Snake game demo](./Demo.jpg)
+![Snake game demo gif](./Demo.gif)
